@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coloring Studio: turn a photo into a coloring page</title>
+  <meta name="description" content="Turn any photo into a coloring page, color it in your browser, then download or print it.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="bar">
+      <h1>Coloring Studio</h1>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="bar-group needs-page">
+        <button type="button" id="open">New photo</button>
+      </div>
+      <div class="bar-group needs-page">
+        <button type="button" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button type="button" id="clear" title="Remove all color and keep the outlines" disabled>Clear</button>
+      </div>
+      <div class="bar-group needs-page end">
+        <label class="check"><input type="checkbox" id="blank"> Outlines only</label>
+        <button type="button" id="print">Print</button>
+        <button type="button" id="download" class="primary">Download PNG</button>
+      </div>
+    </header>
+
+    <aside class="panel needs-page">
+      <fieldset class="tools">
+        <legend>Tool</legend>
+        <label title="Fill (F)"><input type="radio" name="tool" value="fill" checked><span>Fill</span></label>
+        <label title="Brush (B)"><input type="radio" name="tool" value="brush"><span>Brush</span></label>
+        <label title="Eraser (E)"><input type="radio" name="tool" value="eraser"><span>Eraser</span></label>
+      </fieldset>
+
+      <div class="tool-settings">
+        <label class="slider" data-for="brush eraser">
+          <span>Size</span><output id="sizeOut"></output>
+          <input type="range" id="size" min="2" max="120" value="24">
+        </label>
+        <label class="slider" data-for="brush">
+          <span>Opacity</span><output id="opacityOut"></output>
+          <input type="range" id="opacity" min="5" max="100" step="5" value="100">
+        </label>
+        <label class="slider" data-for="fill" title="Stops the fill from leaking through small breaks in the outlines">
+          <span>Bridge gaps</span><output id="gapOut"></output>
+          <input type="range" id="gap" min="0" max="8" value="3">
+        </label>
+      </div>
+
+      <details id="outlineSettings" open>
+        <summary>Outlines</summary>
+        <fieldset class="presets">
+          <legend class="sr">Outline style</legend>
+          <label><input type="radio" name="preset" value="soft" data-detail="75" data-thickness="1"><span>Soft</span></label>
+          <label><input type="radio" name="preset" value="balanced" data-detail="50" data-thickness="2" checked><span>Balanced</span></label>
+          <label><input type="radio" name="preset" value="bold" data-detail="20" data-thickness="3.5"><span>Bold</span></label>
+        </fieldset>
+        <label class="slider">
+          <span>Detail</span><output id="detailOut"></output>
+          <input type="range" id="detail" min="0" max="100" step="5" value="50">
+        </label>
+        <label class="slider">
+          <span>Line thickness</span><output id="thicknessOut"></output>
+          <input type="range" id="thickness" min="1" max="5" step="0.5" value="2">
+        </label>
+        <p class="hint">Changing the outlines keeps your coloring.</p>
+      </details>
+    </aside>
+
+    <main class="desk" id="desk">
+      <section class="welcome" id="welcome">
+        <div class="sheet">
+          <h2>Turn a photo into a coloring page</h2>
+          <p>Drop a photo here, or pick one from your device.</p>
+          <button type="button" class="primary big" id="choose">Choose a photo</button>
+          <p class="hint">JPEG, PNG or WEBP, up to 10&nbsp;MB. Your photo is only used to draw the outlines and is never stored.</p>
+        </div>
+      </section>
+
+      <div class="page" id="page" hidden>
+        <canvas id="paint"></canvas>
+        <canvas id="stroke"></canvas>
+        <canvas id="lines" role="img" aria-label="Your coloring page"></canvas>
+      </div>
+
+      <div class="cursor" id="cursor" hidden></div>
+
+      <div class="zoom needs-page" role="group" aria-label="Zoom">
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomFit" title="Fit to screen (0)">Fit</button>
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+
+      <div class="busy" id="busy" hidden><span>Drawing outlines…</span></div>
+      <div class="drop" id="drop" hidden>Drop the photo to start</div>
+    </main>
+
+    <div class="message" id="message" role="alert" hidden>
+      <span id="messageText"></span>
+      <button type="button" id="messageClose">Close</button>
+    </div>
+
+    <footer class="tray needs-page">
+      <label class="custom" title="Pick any color">
+        <input type="color" id="custom" value="#e4572e">
+        <span>Custom</span>
+      </label>
+      <div class="pencils" id="pencils" role="group" aria-label="Colors"></div>
+    </footer>
+  </div>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2>Start a new page?</h2>
+      <p>The coloring on this page will be lost. Download it first if you want to keep it.</p>
+      <div class="dialog-actions">
+        <button value="cancel">Keep coloring</button>
+        <button value="ok" class="primary">Start new page</button>
+      </div>
+    </form>
+  </dialog>
+
+  <img id="printSheet" alt="" hidden>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
